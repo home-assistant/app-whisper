@@ -6,7 +6,7 @@ FROM ${BUILD_FROM}
 WORKDIR /usr/src
 ARG \
     WYOMING_WHISPER_VERSION=3.9.1 \
-    WYOMING_VERSION=1.11.0
+    WYOMING_VERSION=1.12.0
 # Must match the exact pins of wyoming-faster-whisper
 ARG \
     TRANSFORMERS_VERSION=4.52.4 \
