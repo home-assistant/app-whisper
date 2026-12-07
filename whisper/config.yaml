@@ -11,6 +11,7 @@ init: false
 discovery:
   - wyoming
 backup_exclude:
+  - "blobs"
   - "models*"
   - "sherpa-onnx*"
 map:
