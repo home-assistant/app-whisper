@@ -49,3 +49,4 @@ ports:
   "10300/tcp": null
 homeassistant: 2023.8.0.dev20230728
 image: ghcr.io/home-assistant/app-whisper
+supervisor_api_tcp: false
