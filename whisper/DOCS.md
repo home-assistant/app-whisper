@@ -129,8 +129,10 @@ still speaking, so the text is ready sooner after you stop.
 
 With `stt_library` = "auto" this applies to English, German, Spanish and French,
 which switch from Fluid Speech Pro to the Kroko streaming model for their
-language. Other
-languages keep their usual model.
+language. Hungarian, Italian, Dutch, Polish, Portuguese and Romanian have no
+streaming model, so they switch from Fluid Speech Pro to Whisper, as do
+Bulgarian and Slovak when Canary does not fit in memory. Other languages keep
+their usual model.
 
 ### Option: `vad_clip`
 
@@ -169,10 +171,10 @@ add-on selects a backend/model based on your `language` and hardware:
   better with background noise. It runs at about the same speed (about 0.35 s per
   command on a Raspberry Pi 5).
   With `sherpa_streaming`, English, German, Spanish and French use their Kroko
-  streaming models instead.
+  streaming models instead, and the other languages here use Whisper.
 - **Bulgarian, Slovak** (`bg`, `sk`) → the Canary model via the onnx-asr backend
   on devices with at least 5 GB of memory (it uses about 1.8 GB), otherwise
-  Fluid Speech Pro.
+  Fluid Speech Pro (or Whisper with `sherpa_streaming`).
 - **Chinese, Cantonese, Japanese, Korean** (`zh`, `yue`, `ja`, `ko`) → the
   SenseVoice model via the funasr backend. It is non-autoregressive and notably
   faster than Whisper while handling these languages well (locale codes like
