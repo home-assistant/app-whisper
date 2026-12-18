@@ -7,7 +7,9 @@ WORKDIR /usr/src
 ARG \
     WYOMING_WHISPER_VERSION=3.13.0 \
     WYOMING_VERSION=1.12.0
-# Must match the exact pins of wyoming-faster-whisper
+# Pins within wyoming-faster-whisper's own requirements. Its extras are installed
+# below, so pip fails the build on a pin outside them. TORCH_VERSION must match
+# the torch== pin in its Dockerfile, which its requirements cannot express.
 ARG \
     TRANSFORMERS_VERSION=5.23.0 \
     ONNX_ASR_VERSION=0.13.0 \
@@ -33,9 +35,20 @@ RUN \
     && .venv/bin/pip3 install --no-cache-dir -U \
         setuptools \
         wheel \
+    \
+    # CPU-only torch first, so the transformers extra finds it installed rather
+    # than pulling the much larger CUDA build from PyPI
+    && .venv/bin/pip3 install --no-cache-dir \
+        --index-url 'https://download.pytorch.org/whl/cpu' \
+        "torch==${TORCH_VERSION}" \
+    \
+    # Every extra the app uses, so pip checks the pins against them. torch is
+    # listed again so that a conflicting requirement fails here instead of
+    # replacing the CPU build.
     && .venv/bin/pip3 install --no-cache-dir \
         "wyoming[zeroconf]==${WYOMING_VERSION}" \
-        "wyoming-faster-whisper[sherpa] @ https://github.com/rhasspy/wyoming-faster-whisper/archive/refs/tags/v${WYOMING_WHISPER_VERSION}.tar.gz" \
+        "wyoming-faster-whisper[sherpa,transformers,onnx-asr,qwen3-asr,funasr,zeroconf] @ https://github.com/rhasspy/wyoming-faster-whisper/archive/refs/tags/v${WYOMING_WHISPER_VERSION}.tar.gz" \
+        "torch==${TORCH_VERSION}" \
         "transformers==${TRANSFORMERS_VERSION}" \
         "onnx-asr[cpu,hub]==${ONNX_ASR_VERSION}" \
         "funasr[knf]==${FUNASR_VERSION}" \
@@ -43,10 +56,7 @@ RUN \
         "faster-whisper==${FASTER_WHISPER_VERSION}" \
         "ctranslate2==${CTRANSLATE2_VERSION}" \
         "sherpa-onnx==${SHERPA_ONNX_VERSION}" \
-    \
-    && .venv/bin/pip3 install --no-cache-dir \
-        --index-url 'https://download.pytorch.org/whl/cpu' \
-        "torch==${TORCH_VERSION}" \
+    && .venv/bin/pip3 check \
     \
     && apt-get purge -y --auto-remove \
         build-essential \
@@ -54,6 +64,11 @@ RUN \
     && rm -rf /var/lib/apt/lists/*
 
 ENV PATH="/usr/src/.venv/bin:$PATH"
+
+# Fail the build if a backend no longer loads with these versions
+COPY check_backends.py /tmp/
+RUN python3 -I /tmp/check_backends.py \
+    && rm /tmp/check_backends.py
 
 ENV ORT_DISABLE_TELEMETRY=1
 WORKDIR /
