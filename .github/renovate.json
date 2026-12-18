@@ -65,14 +65,6 @@
       "matchStrings": ["\\bSHERPA_ONNX_VERSION=(?<currentValue>[^\\s\\\\]+)"],
       "depNameTemplate": "sherpa-onnx",
       "datasourceTemplate": "pypi"
-    },
-    {
-      "customType": "regex",
-      "description": "torch in the Dockerfile",
-      "managerFilePatterns": ["/^whisper/Dockerfile$/"],
-      "matchStrings": ["\\bTORCH_VERSION=(?<currentValue>[^\\s\\\\]+)"],
-      "depNameTemplate": "torch",
-      "datasourceTemplate": "pypi"
     }
   ],
   "packageRules": [
@@ -85,6 +77,14 @@
       "groupName": "docker-base",
       "commitMessageTopic": "home-assistant/base-debian image",
       "commitMessageExtra": "to {{newValue}}"
+    },
+    {
+      "description": "torch has no manager: it follows wyoming-faster-whisper's own Dockerfile, which its requirements cannot express",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["rhasspy/wyoming-faster-whisper"],
+      "prBodyNotes": [
+        "Set `TORCH_VERSION` in `whisper/Dockerfile` to the `torch==` pin in [this release's Dockerfile](https://github.com/rhasspy/wyoming-faster-whisper/blob/v{{newVersion}}/Dockerfile)."
+      ]
     },
     {
       "description": "Dockerfile ARGs pin image components, so title their PRs \"Update <name> to <version>\"",
