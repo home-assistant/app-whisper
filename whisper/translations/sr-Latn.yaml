@@ -1,0 +1,86 @@
+---
+configuration:
+  beam_size:
+    name: Širina pretrage (beam size)
+    description: >-
+      Broj kandidata koji se istovremeno razmatraju tokom transkripcije (0 =
+      automatski). Veća vrednost povećava tačnost, ali smanjuje performanse.
+  language:
+    name: Jezik
+    description: >-
+      Jezik za koji se model unapred učitava pri pokretanju.
+  model:
+    name: Model
+    description: |
+      Whisper model koji će se koristiti za transkripciju.
+
+      Podrazumevana vrednost `auto` bira `tiny-int8` za ARM uređaje kao što je
+      Raspberry Pi 4, a `base-int8` u ostalim slučajevima. Komprimovani modeli
+      (`int8`) su malo manje tačni od nekomprimovanih, ali su manji i brži.
+  custom_model:
+    name: Prilagođeni model
+    description: |
+      Putanja do direktorijuma sa konvertovanim modelom ili ID Whisper modela
+      konvertovanog za CTranslate2 sa HuggingFace Hub-a, kao što je
+      "Systran/faster-distil-whisper-small.en".
+
+      Ako je custom_model_type podešen na 'transformers', može se koristiti ID
+      HuggingFace transformers Whisper modela, kao što je
+      'openai/whisper-tiny.en'.
+  custom_model_type:
+    name: Vrsta prilagođenog modela
+    description: |
+      Pozadinski sistem za pretvaranje govora u tekst koji se koristi za
+      `custom_model` ako je `stt_library` podešeno na auto.
+  initial_prompt:
+    name: Početni opis
+    description: >-
+      Opis zvučnog zapisa koji može da pomogne Whisper-u da bolje transkribuje
+      neuobičajene reči.
+  stt_library:
+    name: Biblioteka za pretvaranje govora u tekst
+    description: >-
+      Biblioteka koja se koristi za pretvaranje govora u tekst.
+
+      Podrazumevana vrednost `auto` bira najbolju biblioteku/model na osnovu
+      jezika i hardvera.
+
+      Kada je podešeno `custom_model`, umesto ovoga se koristi
+      `custom_model_type`.
+  whisper_task:
+    name: Whisper zadatak
+    description: >-
+      Zadatak koji model izvršava.
+
+      Podrazumevana vrednost `transcribe` transkribuje zvuk na jeziku kojim se
+      govori, dok `translate` prevodi govor na engleski.
+  sherpa_streaming:
+    name: Sherpa striming
+    description: >-
+      Koristi striming model sa bibliotekom sherpa.
+
+      Ovo zamenjuje podrazumevani engleski model bržim, ali manje tačnim
+      striming modelom.
+  vad_clip:
+    name: VAD isecanje
+    description: >-
+      Koristi detekciju glasovne aktivnosti (VAD) za isecanje tišine iz zvuka
+      pre transkripcije.
+
+      Ovo smanjuje kašnjenje kod zvuka sa mnogo tišine, naročito kod biblioteka
+      sa paketnom obradom kao što su sherpa i funasr. Ne utiče na biblioteke sa
+      strimingom.
+  local_files_only:
+    name: Samo lokalne datoteke
+    description: >-
+      Koristi samo modele koji su već preuzeti i nikada ne proverava ažuriranja
+      na internetu.
+
+      Ostavite isključeno dok se modeli ne preuzmu, a zatim uključite da bi
+      dodatak radio van mreže i preskakao proveru ažuriranja pri svakom zahtevu.
+  debug_logging:
+    name: Evidentiranje za otklanjanje grešaka
+    description: >-
+      Upisuje poruke nivoa DEBUG u evidenciju aplikacije.
+network:
+  10300/tcp: Whisper Wyoming protokol
